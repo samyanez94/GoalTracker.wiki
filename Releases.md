@@ -240,7 +240,7 @@ Current production version:
 
 A critical issue is discovered.
 
-## Create Fix
+## 1. Create Fix
 
 ```bash
 git checkout release/1.0
@@ -258,7 +258,7 @@ Update version:
 
 Push and submit for review.
 
-## Tag Release
+## 2. Tag Release
 
 After approval:
 
@@ -268,7 +268,7 @@ git tag v1.0.1
 git push origin v1.0.1
 ```
 
-## Merge Back
+## 3. Merge Back
 
 ```bash
 git checkout main
