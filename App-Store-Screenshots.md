@@ -1,4 +1,4 @@
-# Editing App Store Screenshots
+# App Store Screenshots
 
 This guide documents the repeatable screenshot setup for Moku's App Store listing.
 
