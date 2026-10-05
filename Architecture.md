@@ -1,8 +1,8 @@
 # Architecture
 
-**GoalTracker uses SwiftUI for screens, SwiftData for storage, and UserNotifications for reminders.** Screens read saved goals directly. `GoalManager` handles changes, and a separate reminder service updates notifications after those changes are saved.
+**GoalTracker uses SwiftUI for screens, SwiftData for storage, and UserNotifications for reminders.** Screens read saved goals directly. `GoalService` handles changes, and a separate reminder service updates notifications after those changes are saved.
 
-> Reviewed October 5, 2026, at [commit `255c49d`](https://github.com/samyanez94/GoalTracker/commit/255c49d217491a6dc63e138875c84b46eb9b9e36). Describes the code in this revision; App Store availability may differ.
+> Reviewed October 5, 2026, at [commit `255c49d`](https://github.com/samyanez94/GoalTracker/commit/255c49d217491a6dc63e138875c84b46eb9b9e36). Implementation reviewed at this revision; names include the subsequent `GoalService` rename. App Store availability may differ.
 
 ## The main pieces
 
@@ -10,8 +10,8 @@ This diagram shows the path of a goal change. Each box represents a responsibili
 
 ```mermaid
 flowchart TD
-    Screens["SwiftUI screens"] --> Manager["GoalManager: apply changes"]
-    Manager --> Storage["SwiftData: save goals"]
+    Screens["SwiftUI screens"] --> Service["GoalService: apply changes"]
+    Service --> Storage["SwiftData: save goals"]
 ```
 
 | Piece | Job | Start reading here |
@@ -19,7 +19,7 @@ flowchart TD
 | App startup | Load storage; show recovery UI if loading fails | [GoalTrackerApp.swift](https://github.com/samyanez94/GoalTracker/blob/255c49d217491a6dc63e138875c84b46eb9b9e36/GoalTracker/GoalTrackerApp.swift) |
 | Screens and navigation | Show the list, selected goal, forms, and history | [GoalNavigationView.swift](https://github.com/samyanez94/GoalTracker/blob/255c49d217491a6dc63e138875c84b46eb9b9e36/GoalTracker/Views/GoalNavigationView.swift) |
 | Form state | Hold drafts, validate input, and detect unsaved changes | [GoalFormState.swift](https://github.com/samyanez94/GoalTracker/blob/255c49d217491a6dc63e138875c84b46eb9b9e36/GoalTracker/Views/Form/GoalFormState.swift) |
-| Goal operations | Create, edit, delete, and update progress | [GoalManager.swift](https://github.com/samyanez94/GoalTracker/blob/255c49d217491a6dc63e138875c84b46eb9b9e36/GoalTracker/Helpers/GoalManager.swift) |
+| Goal operations | Create, edit, delete, and update progress | [Goal operations source](https://github.com/samyanez94/GoalTracker/tree/255c49d217491a6dc63e138875c84b46eb9b9e36/GoalTracker/Helpers/) |
 | Storage | Define models and configure local and iCloud persistence | [GoalTrackerSchema.swift](https://github.com/samyanez94/GoalTracker/blob/255c49d217491a6dc63e138875c84b46eb9b9e36/GoalTracker/Models/GoalTrackerSchema.swift) |
 | Reminders | Schedule notifications and expose failures or retries | [GoalReminderCoordinator.swift](https://github.com/samyanez94/GoalTracker/blob/255c49d217491a6dc63e138875c84b46eb9b9e36/GoalTracker/Helpers/Reminders/GoalReminderCoordinator.swift) |
 
@@ -49,8 +49,8 @@ Production stores data locally and syncs it through private CloudKit storage. Te
 
 ## Saving a change
 
-1. A view sends an action to `GoalManager`.
-2. The manager changes the model and explicitly saves it.
+1. A view sends an action to `GoalService`.
+2. The service changes the model and explicitly saves it.
 3. On success, reminder scheduling runs separately using the latest saved goal.
 
 If saving fails, the manager rolls back and restores captured state where applicable; the view shows a save-failure alert. If notification scheduling fails, the goal stays saved and the app offers reminder feedback and retry. A retry does not repeat the progress change.

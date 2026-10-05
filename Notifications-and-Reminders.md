@@ -67,7 +67,7 @@ That identifier lets the app update or cancel a goal's pending reminder on the c
 
 ## Saving and scheduling
 
-[GoalManager](https://github.com/samyanez94/GoalTracker/blob/main/GoalTracker/Helpers/GoalManager.swift) owns goal persistence and starts reminder synchronization after a successful create, edit, or progress save.
+[GoalService](https://github.com/samyanez94/GoalTracker/tree/main/GoalTracker/Helpers/) owns goal persistence and starts reminder synchronization after a successful create, edit, or progress save.
 
 Persistence and notification scheduling are separate outcomes:
 
