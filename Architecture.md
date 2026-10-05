@@ -2,7 +2,7 @@
 
 **GoalTracker uses SwiftUI for screens, SwiftData for storage, and UserNotifications for reminders.** Screens read saved goals directly. `GoalService` handles changes, and a separate reminder service updates notifications after those changes are saved.
 
-> Reviewed October 5, 2026, at [commit `255c49d`](https://github.com/samyanez94/GoalTracker/commit/255c49d217491a6dc63e138875c84b46eb9b9e36). Behavior reviewed at this revision. Type names and the folder map reflect the subsequent reorganization; source links retain the reviewed paths. App Store availability may differ.
+> Reviewed October 5, 2026, at [commit `255c49d`](https://github.com/samyanez94/GoalTracker/commit/255c49d217491a6dc63e138875c84b46eb9b9e36). Behavior reviewed at this revision. Type names, service boundaries, and the folder map reflect the subsequent refactors; source links retain the reviewed paths. App Store availability may differ.
 
 ## The main pieces
 
@@ -53,7 +53,7 @@ Production stores data locally and syncs it through private CloudKit storage. Te
 2. The service changes the model and explicitly saves it.
 3. On success, reminder scheduling runs separately using the latest saved goal.
 
-If saving fails, the manager rolls back and restores captured state where applicable; the view shows a save-failure alert. If notification scheduling fails, the goal stays saved and the app offers reminder feedback and retry. A retry does not repeat the progress change.
+If saving fails, the service rolls back and restores captured state where applicable; the view shows a save-failure alert. If notification scheduling fails, the goal stays saved and the app offers reminder feedback and retry. A retry does not repeat the progress change.
 
 If storage cannot load at startup, the app shows a recovery screen with retry and diagnostic sharing.
 
@@ -65,7 +65,13 @@ flowchart TD
     Service --> Notifications["This device's notifications"]
 ```
 
+`GoalService` has one required reminder dependency: `GoalReminderUpdating`. After a successful save, it reports the changed goal and why it changed, or the IDs of deleted goals. It does not construct notification requests or manage asynchronous work.
+
+`GoalReminderUpdater` implements that interface and starts scheduling through the shared coordinator. `GoalNavigationView` owns the updater and coordinator for its lifetime and injects them into goal screens. The updater keeps the SwiftData container alive until scheduling finishes.
+
 `GoalReminderCoordinator` manages errors, retries, and the order of scheduling operations. `GoalNotificationScheduler` builds and adds or cancels notification requests. When the app becomes active or relevant goal data changes, the coordinator checks that pending reminders match saved settings.
+
+The reminder feedback banner asks `GoalService` to save a disabled reminder. Once that save succeeds, the updater cancels pending notifications and clears feedback. The coordinator never calls back into goal persistence.
 
 iCloud syncs goal settings; each device schedules its own notifications. See [Notifications and Reminders](Notifications-and-Reminders) for timing, permissions, and reconciliation details.
 
@@ -93,6 +99,8 @@ GoalTracker/
 │   │   ├── GoalService.swift
 │   │   ├── GoalDraft.swift
 │   │   ├── GoalTagDraft.swift
+│   │   ├── GoalReminderUpdating.swift
+│   │   ├── GoalReminderChange.swift
 │   │   ├── Models/Progress/
 │   │   ├── List/
 │   │   ├── Detail/
@@ -103,6 +111,7 @@ GoalTracker/
 │   │   └── Shared/
 │   └── Reminders/
 │       ├── GoalReminderCoordinator.swift
+│       ├── GoalReminderUpdater.swift
 │       ├── Scheduling/
 │       ├── Notifications/
 │       └── Feedback/
