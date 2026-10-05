@@ -25,7 +25,7 @@ flowchart TD
 
 ## State and navigation
 
-Views use SwiftData's `@Query` to read saved goals. Shared UI state uses `@Observable` classes, owned with `@State` and passed through bindings or the environment. Form drafts stay separate from saved models until Save.
+Views use SwiftData's `@Query` to read saved goals. Shared UI state uses `@Observable` classes, owned with `@State` and passed through bindings or the environment. Form drafts stay separate from saved models until Save. `GoalFormState.makeGoalDraft()` produces a `GoalDraft` containing only goal values and selected `GoalTagDraft` values. `GoalService` accepts these goal-owned inputs; picker selection, validation, and dirty-state tracking remain in the form.
 
 `GoalNavigationView` hosts an adaptive `NavigationSplitView`. It keeps the selected goal separate from the detail's navigation path, so opening history does not change the sidebar selection. Create, edit, and progress-update forms appear as sheets.
 
@@ -91,6 +91,8 @@ GoalTracker/
 ├── Features/
 │   ├── Goals/
 │   │   ├── GoalService.swift
+│   │   ├── GoalDraft.swift
+│   │   ├── GoalTagDraft.swift
 │   │   ├── Models/Progress/
 │   │   ├── List/
 │   │   ├── Detail/
