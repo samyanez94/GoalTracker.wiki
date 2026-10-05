@@ -80,7 +80,7 @@ Tests mirror these locations under `GoalTrackerTests/Features`. Shared test stub
 
 ## Saving and scheduling
 
-[GoalService](https://github.com/samyanez94/GoalTracker/tree/255c49d217491a6dc63e138875c84b46eb9b9e36/GoalTracker/Helpers/) owns goal persistence and reports successful creates, edits, progress changes, disabling, and deletion through one required `GoalReminderUpdating` dependency. `GoalReminderUpdater` translates those changes into notification work using the shared coordinator and scheduler. The navigation root owns and injects these dependencies; the service does not create fallback coordinators.
+[GoalService](https://github.com/samyanez94/GoalTracker/tree/255c49d217491a6dc63e138875c84b46eb9b9e36/GoalTracker/Helpers/) owns goal persistence and reports successful creates, edits, progress changes, disabling, and deletion through one required `GoalReminderUpdating` dependency. `GoalReminderCoordinator` implements that interface and translates those changes into notification work. The navigation root owns and injects one coordinator, configured with its context, notification center, scheduler, calendar, and clock. Saving, retrying, cancellation, and reconciliation share that configuration; the service does not create fallback coordinators.
 
 Persistence and notification scheduling are separate outcomes:
 
@@ -90,7 +90,7 @@ Persistence and notification scheduling are separate outcomes:
 
 A notification failure does not turn a successful goal save into a save failure. Retrying a reminder does not repeat the goal save or progress change.
 
-Deletion and disabling a reminder cancel pending requests only after persistence succeeds. Disabling clears the saved reminder configuration, which subsequently syncs to other devices. The feedback banner calls `GoalService` to save this change; the updater cancels requests and clears the issue only after the save succeeds. The coordinator never calls the goal service.
+Deletion and disabling a reminder cancel pending requests only after persistence succeeds. Disabling clears the saved reminder configuration, which subsequently syncs to other devices. The feedback banner calls `GoalService` to save this change; the coordinator cancels requests and clears the issue only after the save succeeds. The coordinator never calls the goal service.
 
 Post-save work keeps the SwiftData container alive while asynchronous reads are in progress. It reads the latest goal before scheduling and checks for deletion or a disabled reminder after scheduling returns.
 
@@ -151,9 +151,8 @@ Reconciliation does not save goals or change their progress.
 | [GoalReminder](https://github.com/samyanez94/GoalTracker/blob/255c49d217491a6dc63e138875c84b46eb9b9e36/GoalTracker/Models/GoalReminder.swift) | Codable reminder configuration stored with a goal. |
 | [GoalReminderSchedule](https://github.com/samyanez94/GoalTracker/blob/255c49d217491a6dc63e138875c84b46eb9b9e36/GoalTracker/Helpers/Reminders/GoalReminderSchedule.swift) | Eligibility and validated calendar schedules. |
 | [GoalNotificationScheduler](https://github.com/samyanez94/GoalTracker/blob/255c49d217491a6dc63e138875c84b46eb9b9e36/GoalTracker/Helpers/Notifications/GoalNotificationScheduler.swift) | Authorization, request construction, comparison, stable identifiers, and pending-request cancellation. Its narrow notification-center protocol allows test doubles. |
-| `GoalReminderUpdater` | Implements the goal feature’s reminder interface, owns post-save asynchronous work, and forwards cancellation and feedback cleanup. |
 | `GoalReminderSyncState` | Immutable snapshot defined alongside the scheduler and used across asynchronous operations. |
-| [GoalReminderCoordinator](https://github.com/samyanez94/GoalTracker/blob/255c49d217491a6dc63e138875c84b46eb9b9e36/GoalTracker/Helpers/Reminders/GoalReminderCoordinator.swift) | Permission checks, reconciliation, issue state, and retry. Uses `@MainActor` and `@Observable`. |
+| [GoalReminderCoordinator](https://github.com/samyanez94/GoalTracker/blob/255c49d217491a6dc63e138875c84b46eb9b9e36/GoalTracker/Helpers/Reminders/GoalReminderCoordinator.swift) | Implements `GoalReminderUpdating`; owns post-save tasks, cancellation, permission checks, reconciliation, issue state, and retry. Uses `@MainActor` and `@Observable`. |
 | [GoalReminderOperationQueue](https://github.com/samyanez94/GoalTracker/blob/255c49d217491a6dc63e138875c84b46eb9b9e36/GoalTracker/Helpers/Reminders/GoalReminderOperationQueue.swift) | Serializes notification operations for each goal within a coordinator. |
 | [GoalReminderRefreshTrigger](https://github.com/samyanez94/GoalTracker/blob/255c49d217491a6dc63e138875c84b46eb9b9e36/GoalTracker/Helpers/Reminders/GoalReminderRefreshTrigger.swift) | Equatable input used to restart the SwiftUI reconciliation task. |
 | [GoalReminderIssue](https://github.com/samyanez94/GoalTracker/blob/255c49d217491a6dc63e138875c84b46eb9b9e36/GoalTracker/Helpers/Reminders/GoalReminderIssue.swift) | Transient issue metadata and localized feedback. |

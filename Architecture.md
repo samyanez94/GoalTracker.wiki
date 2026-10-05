@@ -67,11 +67,11 @@ flowchart TD
 
 `GoalService` has one required reminder dependency: `GoalReminderUpdating`. After a successful save, it reports the changed goal and why it changed, or the IDs of deleted goals. It does not construct notification requests or manage asynchronous work.
 
-`GoalReminderUpdater` implements that interface and starts scheduling through the shared coordinator. `GoalNavigationView` owns the updater and coordinator for its lifetime and injects them into goal screens. The updater keeps the SwiftData container alive until scheduling finishes.
+`GoalReminderCoordinator` implements that interface and owns scheduling tasks, cancellation, and feedback. `GoalNavigationView` owns one coordinator for its lifetime and injects it into goal screens. The coordinator keeps the SwiftData container alive until scheduling finishes. Its context, notification center, scheduler, calendar, and clock are configured once; saves, retries, and reconciliation use the same dependencies.
 
 `GoalReminderCoordinator` manages errors, retries, and the order of scheduling operations. `GoalNotificationScheduler` builds and adds or cancels notification requests. When the app becomes active or relevant goal data changes, the coordinator checks that pending reminders match saved settings.
 
-The reminder feedback banner asks `GoalService` to save a disabled reminder. Once that save succeeds, the updater cancels pending notifications and clears feedback. The coordinator never calls back into goal persistence.
+The reminder feedback banner asks `GoalService` to save a disabled reminder. Once that save succeeds, the coordinator cancels pending notifications and clears feedback. The coordinator never calls back into goal persistence.
 
 iCloud syncs goal settings; each device schedules its own notifications. See [Notifications and Reminders](Notifications-and-Reminders) for timing, permissions, and reconciliation details.
 
@@ -111,7 +111,6 @@ GoalTracker/
 │   │   └── Shared/
 │   └── Reminders/
 │       ├── GoalReminderCoordinator.swift
-│       ├── GoalReminderUpdater.swift
 │       ├── Scheduling/
 │       ├── Notifications/
 │       └── Feedback/
