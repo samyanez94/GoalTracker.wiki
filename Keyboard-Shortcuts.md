@@ -21,7 +21,9 @@ An open form sheet disables New and Search until it closes. Save uses the same v
 
 ## Implementation overview
 
-Keyboard support lives in `GoalTracker/Views/Keyboard`:
+Keyboard support lives in `GoalTracker/App/Keyboard`. Navigation state lives in `GoalTracker/App/Navigation`, and their tests mirror these folders under `GoalTrackerTests/App`.
+
+The main pieces are:
 
 - `GoalKeyboardCommands` registers New and Search as SwiftUI scene commands. `GoalKeyboardActions` and the focused scene values route them to the active scene's goal list, even when its sidebar is collapsed.
 - `GoalNavigationView` reveals the sidebar for Search. `GoalListView` uses `searchFocused` to focus the search field and shares the create-goal action between the toolbar and keyboard command.

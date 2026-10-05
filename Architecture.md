@@ -2,7 +2,7 @@
 
 **GoalTracker uses SwiftUI for screens, SwiftData for storage, and UserNotifications for reminders.** Screens read saved goals directly. `GoalService` handles changes, and a separate reminder service updates notifications after those changes are saved.
 
-> Reviewed October 5, 2026, at [commit `255c49d`](https://github.com/samyanez94/GoalTracker/commit/255c49d217491a6dc63e138875c84b46eb9b9e36). Implementation reviewed at this revision; names include the subsequent `GoalService` rename. App Store availability may differ.
+> Reviewed October 5, 2026, at [commit `255c49d`](https://github.com/samyanez94/GoalTracker/commit/255c49d217491a6dc63e138875c84b46eb9b9e36). Behavior reviewed at this revision. Type names and the folder map reflect the subsequent reorganization; source links retain the reviewed paths. App Store availability may differ.
 
 ## The main pieces
 
@@ -81,11 +81,63 @@ flowchart TD
 
 ## Finding code and tests
 
-- `Models/` — persisted models, progress, and recurrence rules.
-- `Helpers/` — goal operations, persistence, search, sorting, and reminders.
-- `Views/` — screens grouped by feature, with navigation and keyboard support.
-- `Localization/` — string catalogs; `DebugSupport/` — screenshot seed data.
-- `GoalTrackerTests/` — tests for models, persistence, forms, navigation, and reminders.
+Files are grouped by feature. App-wide navigation and keyboard support live under `App`; storage setup lives under `Persistence`.
+
+```text
+GoalTracker/
+├── App/
+│   ├── Navigation/
+│   └── Keyboard/
+├── Features/
+│   ├── Goals/
+│   │   ├── GoalService.swift
+│   │   ├── Models/Progress/
+│   │   ├── List/
+│   │   ├── Detail/
+│   │   ├── Form/
+│   │   │   ├── Tags/
+│   │   │   └── Units/
+│   │   ├── ProgressHistory/
+│   │   └── Shared/
+│   └── Reminders/
+│       ├── GoalReminderCoordinator.swift
+│       ├── Scheduling/
+│       ├── Notifications/
+│       └── Feedback/
+├── Persistence/
+├── Resources/
+│   ├── Localization/
+│   ├── Assets.xcassets/
+│   └── GoalTrackerAppIcon.icon/
+└── PreviewSupport/
+```
+
+Keep screen-specific state, formatting, and helpers beside the screen they support. `Goals/Shared` contains components used by several goal screens. Persisted goal models stay in `Goals/Models`; the schema, container loader, and startup recovery UI belong in `Persistence`. `PreviewSupport` holds preview containers and DEBUG-only screenshot seeds. Signing entitlements and `Info.plist` remain at the target root.
+
+`GoalTrackerTests` mirrors the app's folder names:
+
+```text
+GoalTrackerTests/
+├── App/
+│   ├── Navigation/
+│   └── Keyboard/
+├── Features/
+│   ├── Goals/
+│   │   ├── Models/Progress/
+│   │   ├── List/
+│   │   ├── Detail/
+│   │   ├── Form/Tags/
+│   │   └── ProgressHistory/
+│   └── Reminders/
+│       ├── Scheduling/
+│       └── Notifications/
+├── Persistence/
+└── Support/
+```
+
+Place a test in the same relative folder as the source it verifies. Coordinator-level reminder tests live directly under `Features/Reminders`; shared fixtures and notification stubs live in `Support`. Add matching test folders as new code needs coverage rather than creating empty folders in advance.
+
+The source links above show the reviewed implementation before these file moves. The folder map describes the new layout.
 
 The reviewed revision built and passed **245 tests** on the iOS 26.5 simulator. Live cross-device sync and a full accessibility walkthrough were not verified by that run.
 

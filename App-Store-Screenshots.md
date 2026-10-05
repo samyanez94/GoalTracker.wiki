@@ -6,6 +6,8 @@ This guide documents the repeatable screenshot setup for Moku's App Store listin
 
 Use the shared **GoalTracker Screenshots** Xcode scheme when capturing App Store screenshots. This scheme launches the app with the `-goaltracker.screenshotData` argument, which switches the debug build to an in-memory SwiftData container seeded with screenshot data.
 
+Screenshot seed data, launch arguments, and the container factory live in `GoalTracker/PreviewSupport`, alongside the SwiftUI preview container.
+
 The seeded data is DEBUG-only and disposable. It does not touch the normal CloudKit-backed store, so rerunning the screenshots scheme starts from a clean, predictable set of goals.
 
 The screenshot seed currently includes:
