@@ -1,70 +1,52 @@
 # App Overview
 
-Moku is a native iPhone and iPad app for personal goals and recurring habits. The Xcode project and repository are named **GoalTracker**; the customer-facing app name is **Moku**.
+**Moku helps people set goals, build habits, and track progress.** It runs on iPhone and iPad. GoalTracker is the name of its repository and Xcode project.
 
-> Code snapshot: October 5, 2026 · [`255c49d`](https://github.com/samyanez94/GoalTracker/commit/255c49d217491a6dc63e138875c84b46eb9b9e36). This describes the repository implementation, not a guarantee of availability in the published App Store release.
+> Reviewed October 5, 2026, at [commit `255c49d`](https://github.com/samyanez94/GoalTracker/commit/255c49d217491a6dc63e138875c84b46eb9b9e36). Describes the code in this revision; App Store availability may differ.
 
-## Product at a glance
+## What you can do
 
-| Area | Current implementation |
+| Feature | Example |
 | --- | --- |
-| Platforms | iPhone and iPad; iOS 26.4 or later |
-| Project app version | 1.3.0 |
-| Interface | SwiftUI with adaptive sidebar and detail navigation |
-| Storage | SwiftData on device, configured for private iCloud sync |
-| Account | No separate Moku account |
-| Reminders | Local notifications through UserNotifications |
-| Languages | English; user-facing strings use string catalogs |
-| Analytics and advertising | No third-party analytics, advertising, or tracking in the documented app |
+| Track simple completion | Finish a portfolio website |
+| Track a numeric target | Read 12 books or save $3,000 |
+| Repeat a goal | Take a daily walk or exercise each week |
+| Set a target date and reminder | Finish a project by Friday |
+| Organize goals with tags | Group goals under Fitness or Learning |
+| Review progress | See recorded changes and your current streak |
 
-## Supported features
+Numeric goals support preset or custom units, a step size, and custom progress adjustments. Recurring goals can repeat daily, weekly, monthly, or yearly.
 
-- **Goal creation and editing:** title, optional description, reusable tags, scheduling, and progress configuration.
-- **Two progress types:** binary completion or measurable numeric progress, with a target, step size, and optional preset or custom unit.
-- **Recurring goals:** daily, weekly, monthly, and yearly calendar periods. Completion and progress are evaluated within the current period.
-- **Progress actions:** completion toggling, numeric increments and decrements, and custom signed adjustments.
-- **History and streaks:** timestamped progress events, history review and deletion, and current streaks for recurring goals.
-- **Target dates:** optional dates for one-time goals, relative date labels, and overdue indicators.
-- **Organization:** search across goal titles, descriptions, and tags; sorting by creation date, target date, or name; ascending or descending order; completed-goal visibility; collapsible sections; and bulk deletion.
-- **Reminders:** opt-in notifications, permission and scheduling feedback, retries, device-local reconciliation, and navigation from notification taps.
-- **iPad and keyboard support:** adaptive split navigation and shortcuts for creating, finding, saving, and cancelling. See [Keyboard Shortcuts](Keyboard-Shortcuts).
-- **Recovery:** save-failure alerts and a startup persistence recovery screen with retry and shareable diagnostics.
-
-## Main user journey
+## How it works
 
 ```mermaid
 flowchart TD
-    List["Goals list"] --> Create["Create goal"]
-    Create --> Configure["Choose progress, tags, and schedule"]
-    Configure --> Save["Save goal"]
-    Save --> List
-    List --> Detail["Goal detail"]
-    Detail --> Update["Complete or adjust progress"]
-    Update --> Detail
-    Detail --> History["Progress history"]
-    Detail --> Edit["Edit goal"]
-    Edit --> Save
-    Notification["Notification tap"] --> Detail
+    Create["Create a goal"] --> Track["Record progress"]
+    Track --> Review["Review history and streaks"]
 ```
 
-The goals list separates pending and completed goals when completed goals are visible. Selecting a goal opens its detail; the detail exposes status or numeric progress, applicable streak information, and progress actions. On iPad, the list and detail can appear together. Create and edit forms are presented as sheets.
+Start in the goals list. Search, sort, or hide completed goals to find what you need. Open a goal to record progress, edit its details, or review its history. You can delete goals and history entries individually or in bulk.
 
-## Current boundaries
+On iPad, the list and goal detail can appear side by side. External keyboards support shortcuts for common actions; see [Keyboard Shortcuts](Keyboard-Shortcuts).
 
-- Recurring goals use calendar cadence periods; there is no selected-weekday or every-N-days schedule in the current implementation.
-- The form offers reminder toggles rather than a custom time picker. Reminders default to 9 AM; recurring reminders occur on the first day of each cadence period and continue after that period's goal is completed.
-- The form makes recurrence and target dates mutually exclusive.
-- There are no widget or Shortcuts/App Intents targets in the current project, and no goal-data export/import flow.
-- Goal data can work locally; iCloud availability and propagation depend on the user's Apple account and device environment. Reminders are scheduled separately on each device.
+## Storage and privacy
 
-## Related documentation
+Goals are saved on your device and configured to sync through your private iCloud account. Moku needs no separate account and includes no third-party analytics, advertising, or tracking.
 
-- [Architecture](Architecture) — components, ownership, models, write flow, and engineering boundaries.
-- [Notifications and Reminders](Notifications-and-Reminders) — scheduling and reconciliation details.
-- [App Store Screenshots](App-Store-Screenshots) — repeatable screenshot setup.
-- [Releases](Releases) — release and versioning workflow.
+Reminders are local notifications. Tapping one opens its goal. Each device schedules its own reminders from the saved goal settings.
+
+## Current limits
+
+- Requires **iOS 26.4 or later**; the interface is currently **English only**.
+- Reminders default to **9 AM**. Recurring reminders fire on the first day of each period and continue even when that period's goal is complete.
+- Recurrence and target dates are separate choices: a recurring goal cannot also have a target date in the form.
+- Custom weekdays, widgets, Shortcuts actions, and data export/import are not available in this revision.
+
+The project app version is **1.3.0**.
+
+## Learn more
+
+- [Architecture](Architecture) — how the app is built and where its main logic lives.
+- [Notifications and Reminders](Notifications-and-Reminders) — reminder behavior and troubleshooting.
+- [App Store Screenshots](App-Store-Screenshots) and [Releases](Releases) — development workflows.
 - [README](https://github.com/samyanez94/GoalTracker#readme), [Support](https://github.com/samyanez94/GoalTracker/blob/main/docs/support.md), and [Privacy policy](https://github.com/samyanez94/GoalTracker/blob/main/docs/privacy.md).
-
-## Maintenance
-
-Update this page when a user-facing capability, platform requirement, or product boundary changes. Keep release-specific availability in release notes; update the snapshot revision when rechecking this overview against the code.
