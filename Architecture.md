@@ -10,8 +10,8 @@ This diagram shows the path of a goal change. Each box represents a responsibili
 
 ```mermaid
 flowchart TD
-    Screens["SwiftUI screens"] --> Service["GoalService: apply changes"]
-    Service --> Storage["SwiftData: save goals"]
+    Screens["View"] --> Service["GoalService"]
+    Service --> Storage["SwiftData"]
 ```
 
 | Piece | Job | Start reading here |
