@@ -1,6 +1,6 @@
 # Keyboard Shortcuts
 
-Moku supports the following shortcuts when using an external keyboard. They work in both compact and regular layouts, including the iPhone Duo's folded and expanded configurations.
+Moku supports the following shortcuts when using an external keyboard. They work in both compact and regular layouts on supported iPhones and iPads.
 
 This page describes the implementation added in development commit `045174f`. Availability in the published App Store version depends on its release.
 

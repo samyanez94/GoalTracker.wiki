@@ -2,7 +2,7 @@
 
 **GoalTracker uses SwiftUI for screens, SwiftData for storage, and UserNotifications for reminders.** Screens read saved goals directly. `GoalService` handles changes, and a separate reminder service updates notifications after those changes are saved.
 
-> Reviewed October 5, 2026, at [commit `09cffb6`](https://github.com/samyanez94/GoalTracker/commit/09cffb68ae4b835857188741b3bae37385d2766d). Describes the architecture and folder layout at this revision; App Store availability may differ.
+> Reviewed October 5, 2026, at [commit `09cffb6`](https://github.com/samyanez94/GoalTracker/commit/09cffb68ae4b835857188741b3bae37385d2766d). Source links point to this published revision. The draft-only editing API and button cleanup below also reflect local development commit `a2bd99e`, which has not yet been pushed. App Store availability may differ.
 
 ## The main pieces
 
@@ -25,7 +25,7 @@ flowchart TD
 
 ## State and navigation
 
-Views use SwiftData's `@Query` to read saved goals. Shared UI state uses `@Observable` classes, owned with `@State` and passed through bindings or the environment. Form drafts stay separate from saved models until Save. `GoalFormState.makeGoalDraft()` produces a `GoalDraft` containing only goal values and selected `GoalTagDraft` values. `GoalService` accepts these goal-owned inputs; picker selection, validation, and dirty-state tracking remain in the form.
+Views use SwiftData's `@Query` to read saved goals. Shared UI state uses `@Observable` classes, owned with `@State` and passed through bindings or the environment. Form drafts stay separate from saved models until Save. `GoalFormState.makeGoalDraft()` produces a `GoalDraft` containing only goal values and selected `GoalTagDraft` values. `GoalService` accepts these goal-owned inputs; picker selection, validation, and dirty-state tracking remain in the form. Editing uses one entry point, `updateGoal(_:with:)`, with a complete `GoalDraft`. Start with `GoalDraft(goal:)` when changing only selected fields so unedited values are retained. The former field-by-field overload and recurrence-update flag have been removed.
 
 `GoalNavigationView` hosts an adaptive `NavigationSplitView`. It keeps the selected goal separate from the detail's navigation path, so opening history does not change the sidebar selection. Create, edit, and progress-update forms appear as sheets.
 
@@ -45,7 +45,7 @@ Progress is either binary completion (`OutcomeProgress`) or a numeric target (`M
 
 Production stores data locally and syncs it through private CloudKit storage. Tests and screenshot previews use in-memory containers without iCloud. The app has a versioned schema (`GoalTrackerSchemaV1`) and a migration plan; no migration stages are needed yet.
 
-**Known storage limitation:** progress history is one Codable value. Conflicting writes from different devices can replace the whole history array. Moving events into separate records would require a new schema and a migration that preserves existing data.
+**Known storage limitation:** progress history is one Codable value. Conflicting writes from different devices can replace the whole history array. Moving events into separate records would require a new schema and a migration that preserves existing data. [Issue #22](https://github.com/samyanez94/GoalTracker/issues/22) tracks validating the conflict risk, migration, and cross-device testing; a real-device reproduction has not yet been verified.
 
 ## Saving a change
 
@@ -122,7 +122,7 @@ GoalTracker/
 └── PreviewSupport/
 ```
 
-Keep screen-specific state, formatting, and helpers beside the screen they support. `Goals/Shared` contains components used by several goal screens. Persisted goal models stay in `Goals/Models`; the schema, container loader, and startup recovery UI belong in `Persistence`. `PreviewSupport` holds preview containers and DEBUG-only screenshot seeds. Signing entitlements and `Info.plist` remain at the target root.
+Keep screen-specific state, formatting, and helpers beside the screen they support. Simple, single-use controls can stay inline in their owning view: the completion and custom-progress buttons now live in `GoalDetailBottomView`. Separate components should provide shared styling or meaningful behavior. `Goals/Shared` contains components used by several goal screens. Persisted goal models stay in `Goals/Models`; the schema, container loader, and startup recovery UI belong in `Persistence`. `PreviewSupport` holds preview containers and DEBUG-only screenshot seeds. Signing entitlements and `Info.plist` remain at the target root.
 
 `GoalTrackerTests` mirrors the app's folder names:
 
@@ -147,7 +147,7 @@ GoalTrackerTests/
 
 Place a test in the same relative folder as the source it verifies. Coordinator-level reminder tests live directly under `Features/Reminders`; shared fixtures and notification stubs live in `Support`. Add matching test folders as new code needs coverage rather than creating empty folders in advance.
 
-The reviewed revision built and passed **250 tests** on the iOS 26.5 simulator. Live cross-device sync and a full accessibility walkthrough were not verified by that run.
+The published revision and the local draft-only editing change each passed **250 tests** on the iOS 26.5 simulator. The subsequent button cleanup also built successfully, and formatter checks passed. Live cross-device sync and a full accessibility walkthrough were not verified by that run.
 
 Beyond the history conflict risk, follow-up checks include recurrence-period UI refresh, unsaved changes during sheet dismissal, and performance with large histories.
 
