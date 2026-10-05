@@ -2,7 +2,7 @@
 
 **GoalTracker uses SwiftUI for screens, SwiftData for storage, and UserNotifications for reminders.** Screens read saved goals directly. `GoalService` handles changes, and a separate reminder service updates notifications after those changes are saved.
 
-> Reviewed October 5, 2026, at [commit `255c49d`](https://github.com/samyanez94/GoalTracker/commit/255c49d217491a6dc63e138875c84b46eb9b9e36). Behavior reviewed at this revision. Type names, service boundaries, and the folder map reflect the subsequent refactors; source links retain the reviewed paths. App Store availability may differ.
+> Reviewed October 5, 2026, at [commit `09cffb6`](https://github.com/samyanez94/GoalTracker/commit/09cffb68ae4b835857188741b3bae37385d2766d). Describes the architecture and folder layout at this revision; App Store availability may differ.
 
 ## The main pieces
 
@@ -16,12 +16,12 @@ flowchart TD
 
 | Piece | Job | Start reading here |
 | --- | --- | --- |
-| App startup | Load storage; show recovery UI if loading fails | [GoalTrackerApp.swift](https://github.com/samyanez94/GoalTracker/blob/255c49d217491a6dc63e138875c84b46eb9b9e36/GoalTracker/GoalTrackerApp.swift) |
-| Screens and navigation | Show the list, selected goal, forms, and history | [GoalNavigationView.swift](https://github.com/samyanez94/GoalTracker/blob/255c49d217491a6dc63e138875c84b46eb9b9e36/GoalTracker/Views/GoalNavigationView.swift) |
-| Form state | Hold drafts, validate input, and detect unsaved changes | [GoalFormState.swift](https://github.com/samyanez94/GoalTracker/blob/255c49d217491a6dc63e138875c84b46eb9b9e36/GoalTracker/Views/Form/GoalFormState.swift) |
-| Goal operations | Create, edit, delete, and update progress | [Goal operations source](https://github.com/samyanez94/GoalTracker/tree/255c49d217491a6dc63e138875c84b46eb9b9e36/GoalTracker/Helpers/) |
-| Storage | Define models and configure local and iCloud persistence | [GoalTrackerSchema.swift](https://github.com/samyanez94/GoalTracker/blob/255c49d217491a6dc63e138875c84b46eb9b9e36/GoalTracker/Models/GoalTrackerSchema.swift) |
-| Reminders | Schedule notifications and expose failures or retries | [GoalReminderCoordinator.swift](https://github.com/samyanez94/GoalTracker/blob/255c49d217491a6dc63e138875c84b46eb9b9e36/GoalTracker/Helpers/Reminders/GoalReminderCoordinator.swift) |
+| App startup | Load storage; show recovery UI if loading fails | [GoalTrackerApp.swift](https://github.com/samyanez94/GoalTracker/blob/09cffb68ae4b835857188741b3bae37385d2766d/GoalTracker/App/GoalTrackerApp.swift) |
+| Screens and navigation | Show the list, selected goal, forms, and history | [GoalNavigationView.swift](https://github.com/samyanez94/GoalTracker/blob/09cffb68ae4b835857188741b3bae37385d2766d/GoalTracker/App/Navigation/GoalNavigationView.swift) |
+| Form state | Hold drafts, validate input, and detect unsaved changes | [GoalFormState.swift](https://github.com/samyanez94/GoalTracker/blob/09cffb68ae4b835857188741b3bae37385d2766d/GoalTracker/Features/Goals/Form/GoalFormState.swift) |
+| Goal operations | Create, edit, delete, and update progress | [GoalService.swift](https://github.com/samyanez94/GoalTracker/blob/09cffb68ae4b835857188741b3bae37385d2766d/GoalTracker/Features/Goals/GoalService.swift) |
+| Storage | Define models and configure local and iCloud persistence | [GoalTrackerSchema.swift](https://github.com/samyanez94/GoalTracker/blob/09cffb68ae4b835857188741b3bae37385d2766d/GoalTracker/Persistence/GoalTrackerSchema.swift) |
+| Reminders | Schedule notifications and expose failures or retries | [GoalReminderCoordinator.swift](https://github.com/samyanez94/GoalTracker/blob/09cffb68ae4b835857188741b3bae37385d2766d/GoalTracker/Features/Reminders/GoalReminderCoordinator.swift) |
 
 ## State and navigation
 
@@ -147,9 +147,7 @@ GoalTrackerTests/
 
 Place a test in the same relative folder as the source it verifies. Coordinator-level reminder tests live directly under `Features/Reminders`; shared fixtures and notification stubs live in `Support`. Add matching test folders as new code needs coverage rather than creating empty folders in advance.
 
-The source links above show the reviewed implementation before these file moves. The folder map describes the new layout.
-
-The reviewed revision built and passed **245 tests** on the iOS 26.5 simulator. Live cross-device sync and a full accessibility walkthrough were not verified by that run.
+The reviewed revision built and passed **250 tests** on the iOS 26.5 simulator. Live cross-device sync and a full accessibility walkthrough were not verified by that run.
 
 Beyond the history conflict risk, follow-up checks include recurrence-period UI refresh, unsaved changes during sheet dismissal, and performance with large histories.
 

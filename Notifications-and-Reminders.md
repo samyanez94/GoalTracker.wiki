@@ -2,7 +2,7 @@
 
 Moku uses **local notifications** to remind users about their goals. Reminder configuration is stored with the goal and synced through SwiftData + CloudKit. Scheduled notification requests belong to the current device and are rebuilt from that configuration when needed.
 
-This page describes the implementation as of [commit `64789cc`](https://github.com/samyanez94/GoalTracker/commit/64789cc4c97be75fafd957cd03f6c318c18463d1). It documents development behavior, not necessarily the currently published App Store version. The folder layout and service boundaries below reflect subsequent refactors; source links retain the reviewed revision.
+This page describes the implementation as of [commit `09cffb6`](https://github.com/samyanez94/GoalTracker/commit/09cffb68ae4b835857188741b3bae37385d2766d). It documents development behavior, not necessarily the currently published App Store version.
 
 ## Supported notifications
 
@@ -37,7 +37,7 @@ For **one-time goals**, the goal must also be incomplete, have a target date, an
 
 For **recurring goals**, the reminder remains scheduled even when the goal is completed for the current period. This preserves reminders for future periods. Completion does not cancel the repeating request.
 
-These rules live in [GoalReminderSchedule](https://github.com/samyanez94/GoalTracker/blob/255c49d217491a6dc63e138875c84b46eb9b9e36/GoalTracker/Helpers/Reminders/GoalReminderSchedule.swift) and [GoalRecurrenceCadence](https://github.com/samyanez94/GoalTracker/blob/255c49d217491a6dc63e138875c84b46eb9b9e36/GoalTracker/Models/GoalRecurrenceCadence.swift).
+These rules live in [GoalReminderSchedule](https://github.com/samyanez94/GoalTracker/blob/09cffb68ae4b835857188741b3bae37385d2766d/GoalTracker/Features/Reminders/Scheduling/GoalReminderSchedule.swift) and [GoalRecurrenceCadence](https://github.com/samyanez94/GoalTracker/blob/09cffb68ae4b835857188741b3bae37385d2766d/GoalTracker/Features/Goals/Models/GoalRecurrenceCadence.swift).
 
 ## Synced configuration and device-local requests
 
@@ -76,11 +76,11 @@ Reminder code is grouped under `GoalTracker/Features/Reminders`:
 
 The persisted `GoalReminder` and recurrence values live in `GoalTracker/Features/Goals/Models`. `GoalService` lives in `GoalTracker/Features/Goals`.
 
-Tests mirror these locations under `GoalTrackerTests/Features`. Shared test stubs live in `GoalTrackerTests/Support`. Source links on this page are pinned to the reviewed implementation before the file moves; these folders describe the new layout.
+Tests mirror these locations under `GoalTrackerTests/Features`. Shared test stubs live in `GoalTrackerTests/Support`. Source links are pinned to the documented commit and match this folder layout.
 
 ## Saving and scheduling
 
-[GoalService](https://github.com/samyanez94/GoalTracker/tree/255c49d217491a6dc63e138875c84b46eb9b9e36/GoalTracker/Helpers/) owns goal persistence and reports successful creates, edits, progress changes, disabling, and deletion through one required `GoalReminderUpdating` dependency. `GoalReminderCoordinator` implements that interface and translates those changes into notification work. The navigation root owns and injects one coordinator, configured with its context, notification center, scheduler, calendar, and clock. Saving, retrying, cancellation, and reconciliation share that configuration; the service does not create fallback coordinators.
+[GoalService](https://github.com/samyanez94/GoalTracker/blob/09cffb68ae4b835857188741b3bae37385d2766d/GoalTracker/Features/Goals/GoalService.swift) owns goal persistence and reports successful creates, edits, progress changes, disabling, and deletion through one required `GoalReminderUpdating` dependency. `GoalReminderCoordinator` implements that interface and translates those changes into notification work. The navigation root owns and injects one coordinator, configured with its context, notification center, scheduler, calendar, and clock. Saving, retrying, cancellation, and reconciliation share that configuration; the service does not create fallback coordinators.
 
 Persistence and notification scheduling are separate outcomes:
 
@@ -148,17 +148,17 @@ Reconciliation does not save goals or change their progress.
 
 | Component | Responsibility |
 | --- | --- |
-| [GoalReminder](https://github.com/samyanez94/GoalTracker/blob/255c49d217491a6dc63e138875c84b46eb9b9e36/GoalTracker/Models/GoalReminder.swift) | Codable reminder configuration stored with a goal. |
-| [GoalReminderSchedule](https://github.com/samyanez94/GoalTracker/blob/255c49d217491a6dc63e138875c84b46eb9b9e36/GoalTracker/Helpers/Reminders/GoalReminderSchedule.swift) | Eligibility and validated calendar schedules. |
-| [GoalNotificationScheduler](https://github.com/samyanez94/GoalTracker/blob/255c49d217491a6dc63e138875c84b46eb9b9e36/GoalTracker/Helpers/Notifications/GoalNotificationScheduler.swift) | Authorization, request construction, comparison, stable identifiers, and pending-request cancellation. Its narrow notification-center protocol allows test doubles. |
+| [GoalReminder](https://github.com/samyanez94/GoalTracker/blob/09cffb68ae4b835857188741b3bae37385d2766d/GoalTracker/Features/Goals/Models/GoalReminder.swift) | Codable reminder configuration stored with a goal. |
+| [GoalReminderSchedule](https://github.com/samyanez94/GoalTracker/blob/09cffb68ae4b835857188741b3bae37385d2766d/GoalTracker/Features/Reminders/Scheduling/GoalReminderSchedule.swift) | Eligibility and validated calendar schedules. |
+| [GoalNotificationScheduler](https://github.com/samyanez94/GoalTracker/blob/09cffb68ae4b835857188741b3bae37385d2766d/GoalTracker/Features/Reminders/Notifications/GoalNotificationScheduler.swift) | Authorization, request construction, comparison, stable identifiers, and pending-request cancellation. Its narrow notification-center protocol allows test doubles. |
 | `GoalReminderSyncState` | Immutable snapshot defined alongside the scheduler and used across asynchronous operations. |
-| [GoalReminderCoordinator](https://github.com/samyanez94/GoalTracker/blob/255c49d217491a6dc63e138875c84b46eb9b9e36/GoalTracker/Helpers/Reminders/GoalReminderCoordinator.swift) | Implements `GoalReminderUpdating`; owns post-save tasks, cancellation, permission checks, reconciliation, issue state, and retry. Uses `@MainActor` and `@Observable`. |
-| [GoalReminderOperationQueue](https://github.com/samyanez94/GoalTracker/blob/255c49d217491a6dc63e138875c84b46eb9b9e36/GoalTracker/Helpers/Reminders/GoalReminderOperationQueue.swift) | Serializes notification operations for each goal within a coordinator. |
-| [GoalReminderRefreshTrigger](https://github.com/samyanez94/GoalTracker/blob/255c49d217491a6dc63e138875c84b46eb9b9e36/GoalTracker/Helpers/Reminders/GoalReminderRefreshTrigger.swift) | Equatable input used to restart the SwiftUI reconciliation task. |
-| [GoalReminderIssue](https://github.com/samyanez94/GoalTracker/blob/255c49d217491a6dc63e138875c84b46eb9b9e36/GoalTracker/Helpers/Reminders/GoalReminderIssue.swift) | Transient issue metadata and localized feedback. |
-| [GoalReminderFeedbackView](https://github.com/samyanez94/GoalTracker/blob/255c49d217491a6dc63e138875c84b46eb9b9e36/GoalTracker/Views/ReminderFeedback/GoalReminderFeedbackView.swift) | Detail-screen banner and recovery actions. |
-| [GoalNotificationRouter](https://github.com/samyanez94/GoalTracker/blob/255c49d217491a6dc63e138875c84b46eb9b9e36/GoalTracker/Helpers/Notifications/GoalNotificationRouter.swift) | Notification delegate that passes a tapped goal ID to SwiftUI navigation. |
-| [GoalNotificationPayload](https://github.com/samyanez94/GoalTracker/blob/255c49d217491a6dc63e138875c84b46eb9b9e36/GoalTracker/Helpers/Notifications/GoalNotificationPayload.swift) | Shared payload key and UUID parsing. |
+| [GoalReminderCoordinator](https://github.com/samyanez94/GoalTracker/blob/09cffb68ae4b835857188741b3bae37385d2766d/GoalTracker/Features/Reminders/GoalReminderCoordinator.swift) | Implements `GoalReminderUpdating`; owns post-save tasks, cancellation, permission checks, reconciliation, issue state, and retry. Uses `@MainActor` and `@Observable`. |
+| [GoalReminderOperationQueue](https://github.com/samyanez94/GoalTracker/blob/09cffb68ae4b835857188741b3bae37385d2766d/GoalTracker/Features/Reminders/Scheduling/GoalReminderOperationQueue.swift) | Serializes notification operations for each goal within a coordinator. |
+| [GoalReminderRefreshTrigger](https://github.com/samyanez94/GoalTracker/blob/09cffb68ae4b835857188741b3bae37385d2766d/GoalTracker/Features/Reminders/Scheduling/GoalReminderRefreshTrigger.swift) | Equatable input used to restart the SwiftUI reconciliation task. |
+| [GoalReminderIssue](https://github.com/samyanez94/GoalTracker/blob/09cffb68ae4b835857188741b3bae37385d2766d/GoalTracker/Features/Reminders/Feedback/GoalReminderIssue.swift) | Transient issue metadata and localized feedback. |
+| [GoalReminderFeedbackView](https://github.com/samyanez94/GoalTracker/blob/09cffb68ae4b835857188741b3bae37385d2766d/GoalTracker/Features/Reminders/Feedback/GoalReminderFeedbackView.swift) | Detail-screen banner and recovery actions. |
+| [GoalNotificationRouter](https://github.com/samyanez94/GoalTracker/blob/09cffb68ae4b835857188741b3bae37385d2766d/GoalTracker/Features/Reminders/Notifications/GoalNotificationRouter.swift) | Notification delegate that passes a tapped goal ID to SwiftUI navigation. |
+| [GoalNotificationPayload](https://github.com/samyanez94/GoalTracker/blob/09cffb68ae4b835857188741b3bae37385d2766d/GoalTracker/Features/Reminders/Notifications/GoalNotificationPayload.swift) | Shared payload key and UUID parsing. |
 
 The router is installed during app initialization. The list navigates to a goal once it can resolve the ID in its current query. A notification whose goal is no longer available cannot immediately navigate to that goal.
 
@@ -169,7 +169,7 @@ The router is installed during app initialization. The list navigates to a goal 
 - **Delivered notifications are retained.** Cleanup applies to pending requests only. Existing notifications may remain in Notification Center after deletion, disabling, or one-time completion. This is an accepted product decision for the current scope, not planned work in this implementation.
 - **No custom-time UI.** The form only toggles reminders. Recurring schedules use fixed period boundaries and the default hour.
 - **No explicit foreground presentation.** The delegate handles notification responses but does not implement `willPresent` to request a banner or sound while Moku is foregrounded. Apple's default foreground behavior silences notification presentation. [Apple's presentation guidance](https://developer.apple.com/library/archive/documentation/NetworkingInternet/Conceptual/RemoteNotificationsPG/SchedulingandHandlingLocalNotifications.html)
-- **No special time-zone or locale change observer.** Scheduling uses the current calendar, and subsequent reconciliation compares content and triggers again. There is no dedicated immediate refresh for these changes.
+- **Calendar settings are captured at initialization.** There is no dedicated time-zone or locale change observer. Reconciliation compares content and triggers using the coordinator’s configured calendar; recreating navigation or relaunching the app picks up changed calendar settings.
 - **Issue state is transient.** Feedback is not persisted as goal data. Permission checks and reconciliation rediscover relevant problems; there is no persistent reminder-error history.
 - **No explicit quota prioritization.** Reconciliation attempts to maintain a request for each eligible goal; there is no app-level policy for selecting a subset when system scheduling limits are reached.
 
@@ -177,9 +177,9 @@ The router is installed during app initialization. The list navigates to a goal 
 
 Swift Testing coverage includes schedule eligibility and recurrence, authorization, request construction, stable identifiers, payload parsing, persistence failures, feedback, and reconciliation.
 
-The reconciliation suite covers missing and outdated requests, unchanged requests, obsolete-request cleanup, unrelated notifications, permission denial and recovery, scheduling failures, goals or permissions changing during asynchronous reads, overlapping writes, and cancellation. See [GoalReminderReconciliationTests](https://github.com/samyanez94/GoalTracker/blob/255c49d217491a6dc63e138875c84b46eb9b9e36/GoalTrackerTests/Helpers/GoalReminderReconciliationTests.swift).
+The reconciliation suite covers missing and outdated requests, unchanged requests, obsolete-request cleanup, unrelated notifications, permission denial and recovery, scheduling failures, goals or permissions changing during asynchronous reads, overlapping writes, and cancellation. See [GoalReminderReconciliationTests](https://github.com/samyanez94/GoalTracker/blob/09cffb68ae4b835857188741b3bae37385d2766d/GoalTrackerTests/Features/Reminders/GoalReminderReconciliationTests.swift).
 
-At the documented implementation commit, all **235 tests** passed. The tests use in-memory SwiftData and notification-center doubles; they do not prove real CloudKit propagation or system presentation on physical devices.
+At the documented implementation commit, all **250 tests** passed. The tests use in-memory SwiftData and notification-center doubles; they do not prove real CloudKit propagation or system presentation on physical devices.
 
 Recommended smoke test:
 

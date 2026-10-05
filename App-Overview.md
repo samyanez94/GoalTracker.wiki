@@ -2,7 +2,7 @@
 
 **Moku helps people set goals, build habits, and track progress.** It runs on iPhone and iPad. GoalTracker is the name of its repository and Xcode project.
 
-> Reviewed October 5, 2026, at [commit `255c49d`](https://github.com/samyanez94/GoalTracker/commit/255c49d217491a6dc63e138875c84b46eb9b9e36). Describes the code in this revision; App Store availability may differ.
+> Reviewed October 5, 2026, at [commit `09cffb6`](https://github.com/samyanez94/GoalTracker/commit/09cffb68ae4b835857188741b3bae37385d2766d). Describes the code in this revision; App Store availability may differ.
 
 ## What you can do
 
